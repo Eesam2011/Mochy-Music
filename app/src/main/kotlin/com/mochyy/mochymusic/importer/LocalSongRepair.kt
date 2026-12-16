@@ -28,8 +28,8 @@ object LocalSongRepair {
     private const val FolderPass = 1
     private val FolderPassKey = intPreferencesKey("localSongFolderPass")
 
-    // raised when an update needs every imported file's date added read again from the phone
-    private const val DatePass = 1
+    // raised when an update needs every imported file's date added read again from the phone. 2: dates now come from the file's modified time
+    private const val DatePass = 2
     private val DatePassKey = intPreferencesKey("localSongDatePass")
 
     // when the library opens: link titles are fixed every time, and once per FolderPass the saved folders are read so songs already in get what sits beside them
@@ -45,7 +45,7 @@ object LocalSongRepair {
         return fixed
     }
 
-    // older versions dated a file by the moment it was imported, and the phone-wide scan imports newest first, so date added came out upside down; this gives songs imported from files the date they landed on the phone. songs that came from downloads keep their date, and a song whose file says nothing keeps its own. false when there were songs but no file could be read
+    // older versions dated a file by the moment it was imported, and the phone-wide scan imports newest first, so date added came out upside down; this gives songs imported from files the time the file was last saved on the phone. songs that came from downloads keep their date, and a song whose file says nothing keeps its own. false when there were songs but no file could be read
     suspend fun redate(context: Context, database: MusicDatabase): Boolean =
         withContext(Dispatchers.IO) {
             val songs = database.localSongsByCreateDateAsc().first().filter { it.id.startsWith("LOCAL_") }
